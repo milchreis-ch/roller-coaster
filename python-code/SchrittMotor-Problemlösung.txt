@@ -1,0 +1,45 @@
+Danke für die Korrektur, da habe ich das Foto falsch gelesen. Mit deiner Belegung ist die Steuerseite korrekt: DIR 8, STEP 9, SLP/RST 10–11 gebrückt, MS 12–14 frei, EN 15. Am Raspi sehe ich Rot an Pin 1 (3,3 V) und Schwarz an Pin 39 (GND), das passt ebenfalls.
+
+Verdrahtung, Spulenpaare und V_ref sind damit geprüft. Übrig bleiben die Stromversorgung und der Treiber selbst. Dass derselbe Aufbau einmal lief und nach dem Umbau nicht mehr, spricht für einen angeschlagenen Treiber. Ein A4988 nimmt typischerweise Schaden, wenn bei eingeschalteten 12 V umgesteckt wird oder der Elko fehlt. Fällt dabei eine der beiden Spulenstufen ganz oder zeitweise aus, ergibt das genau dein Fehlerbild.
+
+1. VMOT unter Last messen
+
+Lass den Motor mit speed=50 drehen und miss dabei VMOT gegen GND (Pins unten rechts):
+
+Bleibt die Spannung stabil bei ca. 12 V: in Ordnung.
+Fällt sie deutlich ab oder schwankt: Das Netzteil ist zu schwach oder die Zuleitung über die Steckbrett-Schiene hat einen schlechten Kontakt. Das Netzteil sollte mindestens 2 A liefern.
+2. Einzelschritt-Test
+
+Mit diesem Test siehst du, ob der Treiber jede Spule korrekt schaltet:
+
+python
+motor = A4988(step_pin=17, dir_pin=27, enable_pin=22)
+try:
+    motor.on()
+    for i in range(20):
+        motor.move_steps(1, speed=50)
+        print(i + 1)
+        sleep(0.5)
+finally:
+    motor.close()
+
+Markier dazu die Welle mit einem Klebeband-Fähnchen.
+
+Erwartung: 20 gleich grosse Ticks (1,8° pro Schritt), alle in dieselbe Richtung, insgesamt 36°.
+Fehlerbild Treiber: Der Motor springt vor und zurück, oder jeder zweite Schritt fehlt bzw. ist unregelmässig.
+3. Treiber tauschen
+
+Das ist der eindeutigste Test, falls du einen zweiten A4988 hast:
+
+Netzteil und Raspi aus.
+Zweiten Treiber in dieselben Reihen 8–15 stecken.
+V_ref auf 0,67 V einstellen.
+Test aus Punkt 2 wiederholen.
+
+Läuft der Motor danach sauber, ist der erste Treiber defekt.
+
+Ab jetzt beim Umbauen
+Immer zuerst das 12-V-Netzteil aus, dann umstecken. Den Motor nie unter Spannung ab- oder anstecken.
+Den Elko einbauen, sobald er da ist. Bis dahin möglichst wenig an 12 V testen.
+
+Melde, was der Einzelschritt-Test zeigt.
