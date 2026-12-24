@@ -14,7 +14,7 @@ from gpiozero import DigitalOutputDevice
 
 EN_PIN = 22                                # alle Treiber, aktiv-low
 
-POWER_PIN = 10                             # HIGH vom Programmstart bis -ende
+POWER_PIN = 4                              # HIGH vom Programmstart bis -ende
 POWER_ON_WAIT = 2                          # Wartezeit nach dem Einschalten, s
 
 LIFT_STEP_PINS = [25]
