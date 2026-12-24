@@ -12,6 +12,9 @@ from gpiozero import DigitalOutputDevice
 
 EN_PIN = 22                                # alle Treiber, aktiv-low
 
+POWER_PIN = 10                             # wird beim Programmstart eingeschaltet
+POWER_ON_WAIT = 2                          # Wartezeit nach dem Einschalten, s
+
 LIFT_STEP_PINS = [25]
 LIFT_DIR_PIN = 20
 LIFT_SPEED = 450
@@ -101,6 +104,10 @@ def run_balls(group, stop):
 
 
 if __name__ == "__main__":
+    # GPIO10 beim Start einschalten und warten, bevor die Motoren anlaufen
+    power = DigitalOutputDevice(POWER_PIN, initial_value=True)
+    sleep(POWER_ON_WAIT)
+
     # EN ist aktiv-low: on() => Pin LOW => alle Treiber aktiv
     enable = DigitalOutputDevice(EN_PIN, active_high=False,
                                  initial_value=False)
