@@ -5,6 +5,8 @@ Jede Gruppe hat ihren eigenen DIR-Pin, alle Treiber teilen denselben EN-Pin.
 Der Lift läuft endlos in einem eigenen Thread, die Bälle im Hauptthread.
 Abbruch mit Ctrl+C.
 """
+import signal
+import sys
 from threading import Event, Thread
 from time import sleep
 
@@ -12,7 +14,7 @@ from gpiozero import DigitalOutputDevice
 
 EN_PIN = 22                                # alle Treiber, aktiv-low
 
-POWER_PIN = 10                             # wird beim Programmstart eingeschaltet
+POWER_PIN = 10                             # HIGH vom Programmstart bis -ende
 POWER_ON_WAIT = 2                          # Wartezeit nach dem Einschalten, s
 
 LIFT_STEP_PINS = [25]
@@ -104,30 +106,43 @@ def run_balls(group, stop):
 
 
 if __name__ == "__main__":
-    # GPIO10 beim Start einschalten und warten, bevor die Motoren anlaufen
+    # SIGTERM (kill, systemd stop) wie ein normales Programmende behandeln,
+    # damit die finally-Blöcke unten laufen
+    signal.signal(signal.SIGTERM, lambda signum, frame: sys.exit(0))
+
+    # GPIO10 einschalten: bleibt dauerhaft HIGH, bis er unten im finally
+    # wieder ausgeschaltet wird
     power = DigitalOutputDevice(POWER_PIN, initial_value=True)
-    sleep(POWER_ON_WAIT)
-
-    # EN ist aktiv-low: on() => Pin LOW => alle Treiber aktiv
-    enable = DigitalOutputDevice(EN_PIN, active_high=False,
-                                 initial_value=False)
-    lift_group = StepperGroup(LIFT_STEP_PINS, LIFT_DIR_PIN)
-    ball_group = StepperGroup(BALL_STEP_PINS, BALL_DIR_PIN)
-    stop = Event()
-    lift_thread = Thread(target=run_lift, args=(lift_group, stop))
-
+    print(f" {power.pin} power is on")
     try:
-        enable.on()
-        sleep(0.001)
-        lift_thread.start()
-        run_balls(ball_group, stop)
-    except KeyboardInterrupt:
-        print("Abbruch")
+        sleep(POWER_ON_WAIT)               # warten, bevor die Motoren anlaufen
+
+        # EN ist aktiv-low: on() => Pin LOW => alle Treiber aktiv
+        enable = DigitalOutputDevice(EN_PIN, active_high=False,
+                                     initial_value=False)
+        lift_group = StepperGroup(LIFT_STEP_PINS, LIFT_DIR_PIN)
+        ball_group = StepperGroup(BALL_STEP_PINS, BALL_DIR_PIN)
+        stop = Event()
+        lift_thread = Thread(target=run_lift, args=(lift_group, stop))
+
+        try:
+            enable.on()
+            sleep(0.001)
+            lift_thread.start()
+            run_balls(ball_group, stop)
+        except KeyboardInterrupt:
+            print("Aborted")
+        finally:
+            stop.set()
+            if lift_thread.is_alive():
+                lift_thread.join()         # Lift beendet seine Umdrehung
+            enable.off()                   # alle Spulen stromlos
+            lift_group.close()
+            ball_group.close()
+            enable.close()
+    except KeyboardInterrupt:              # Ctrl+C während der Wartezeit
+        print("Aborted")
     finally:
-        stop.set()
-        if lift_thread.is_alive():
-            lift_thread.join()             # Lift beendet seine Umdrehung
-        enable.off()                       # alle Spulen stromlos
-        lift_group.close()
-        ball_group.close()
-        enable.close()
+        power.off()                        # GPIO10 bei jedem Programmende aus
+        print("Power off")
+        power.close()
