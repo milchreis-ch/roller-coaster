@@ -58,7 +58,7 @@ if __name__ == "__main__":
     try:
         motor.on()
         print(motor.steps_per_rev)
-        motor.rotate(degrees=360000, speed=200)
+        motor.rotate(degrees=3600000, speed=200)
     except ValueError as ve:
         print("Error" + str(ve))
     else:
