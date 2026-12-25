@@ -11,14 +11,15 @@ from threading import Event, Thread
 from time import sleep
 
 from gpiozero import DigitalOutputDevice
+from gpiozero import OutputDevice
 
 EN_PIN = 22                                # alle Treiber, aktiv-low
 
-POWER_PIN = 4                              # HIGH vom Programmstart bis -ende
+POWER_PIN = 10                             # HIGH vom Programmstart bis -ende
 POWER_ON_WAIT = 2                          # Wartezeit nach dem Einschalten, s
 
-LIFT_STEP_PINS = [25]
-LIFT_DIR_PIN = 20
+LIFT_STEP_PINS = [18]
+LIFT_DIR_PIN = 4
 LIFT_SPEED = 450
 
 BALL_STEP_PINS = [17, 23, 5, 12, 19, 16, 21]
@@ -112,9 +113,10 @@ if __name__ == "__main__":
 
     # GPIO10 einschalten: bleibt dauerhaft HIGH, bis er unten im finally
     # wieder ausgeschaltet wird
-    power = DigitalOutputDevice(POWER_PIN, initial_value=True)
+    power = OutputDevice(POWER_PIN, active_high=False, initial_value=False)
     print(f" {power.pin} power is on")
     try:
+        power.on()
         sleep(POWER_ON_WAIT)               # warten, bevor die Motoren anlaufen
 
         # EN ist aktiv-low: on() => Pin LOW => alle Treiber aktiv
@@ -143,6 +145,6 @@ if __name__ == "__main__":
     except KeyboardInterrupt:              # Ctrl+C während der Wartezeit
         print("Aborted")
     finally:
-        power.off()                        # GPIO10 bei jedem Programmende aus
+        power.toggle()                        # GPIO10 bei jedem Programmende aus
         print("Power off")
         power.close()
