@@ -54,11 +54,11 @@ class A4988:
 
 
 if __name__ == "__main__":
-    motor = A4988(step_pin=25, dir_pin=20, enable_pin=22)
+    motor = A4988(step_pin=18, dir_pin=4, enable_pin=22)
     try:
         motor.on()
         print(motor.steps_per_rev)
-        motor.rotate(degrees=360000, speed=200)
+        motor.rotate(degrees=3600000, speed=200)
     except ValueError as ve:
         print("Error" + str(ve))
     else:
