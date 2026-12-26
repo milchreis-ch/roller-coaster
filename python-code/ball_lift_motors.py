@@ -91,7 +91,7 @@ def run_lift(group, stop):
     """Dreht den Lift, bis `stop` gesetzt ist."""
     try:
         while not stop.is_set():
-            group.rotate(-360, speed=LIFT_SPEED)   # negativ = Richtung umgekehrt
+            group.rotate(360, speed=LIFT_SPEED)   # negativ = Richtung umgekehrt
     finally:
         stop.set()                         # Lift-Fehler stoppt auch die Bälle
 
