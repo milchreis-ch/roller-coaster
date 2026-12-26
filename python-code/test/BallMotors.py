@@ -18,12 +18,8 @@ import sys
 from pathlib import Path
 from time import sleep
 
-from gpiozero import DigitalOutputDevice
-
 # ../main in den Suchpfad aufnehmen, damit motor_group gefunden wird
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "main"))
-
-from motor_group import MotorGroup  # noqa: E402
 
 STEP_PINS = [17, 23, 5, 12, 19, 16, 21 ]   # GPIO17 = Motor 1, GPIO23 = Motor 2, ...
 DIR_PIN = 27           # gemeinsam
@@ -44,6 +40,12 @@ def parse_args():
 
 if __name__ == "__main__":
     args = parse_args()
+
+    # erst nach den Argumenten laden: --help funktioniert so auch ohne gpiozero
+    from gpiozero import DigitalOutputDevice
+
+    from motor_group import MotorGroup
+
     # nur der gewählte Motor oder alle
     motors = (range(len(STEP_PINS)) if args.motor is None
               else [args.motor])

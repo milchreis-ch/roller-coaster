@@ -23,11 +23,6 @@ import sys
 from threading import Event, Thread
 from time import sleep
 
-from gpiozero import DigitalOutputDevice
-from gpiozero import OutputDevice
-
-from motor_group import MotorGroup
-
 EN_PIN = 22                                # alle Treiber, aktiv-low
 
 POWER_PIN = 10                             # HIGH vom Programmstart bis -ende
@@ -69,6 +64,12 @@ def parse_args():
 
 if __name__ == "__main__":
     parse_args()                           # --help: Beschreibung ausgeben
+
+    # erst nach den Argumenten laden: --help funktioniert so auch ohne gpiozero
+    from gpiozero import DigitalOutputDevice
+    from gpiozero import OutputDevice
+
+    from motor_group import MotorGroup
 
     # SIGTERM (kill, systemd stop) wie ein normales Programmende behandeln,
     # damit die finally-Blöcke unten laufen

@@ -11,14 +11,15 @@ Aufruf:
     python3 TestRelais.py --help   diese Beschreibung anzeigen
 """
 import argparse
-
-from gpiozero import OutputDevice
 from time import sleep
 
 # --help: Beschreibung ausgeben
 argparse.ArgumentParser(
     description=__doc__,
     formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
+
+# erst nach den Argumenten laden: --help funktioniert so auch ohne gpiozero
+from gpiozero import OutputDevice  # noqa: E402
 
 relais = OutputDevice(10, active_high=False, initial_value=False)
 relais.on()    # Pin LOW, Relais zieht an

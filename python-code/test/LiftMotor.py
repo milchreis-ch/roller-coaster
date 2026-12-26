@@ -19,12 +19,8 @@ import sys
 from pathlib import Path
 from time import sleep
 
-from gpiozero import DigitalOutputDevice
-
 # ../main in den Suchpfad aufnehmen, damit motor_group gefunden wird
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "main"))
-
-from motor_group import MotorGroup  # noqa: E402
 
 STEP_PINS = [18]       # ein Motor
 DIR_PIN = 4
@@ -65,6 +61,12 @@ def parse_args():
 
 if __name__ == "__main__":
     args = parse_args()
+
+    # erst nach den Argumenten laden: --help funktioniert so auch ohne gpiozero
+    from gpiozero import DigitalOutputDevice
+
+    from motor_group import MotorGroup
+
     print(f"degrees: {args.degrees}, speed: {args.speed}")
 
     # EN ist aktiv-low: on() => Pin LOW => alle Treiber aktiv
