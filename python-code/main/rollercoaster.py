@@ -7,20 +7,23 @@ Ablauf:
   1. Relais (GPIO10) einschalten: die Motoren erhalten Spannung
   2. 2 Sekunden warten
   3. Lift-Motor dreht endlos, die Ball-Motoren drehen der Reihe nach je 90°
-  4. Bei Programmende werden die Treiber und das Relais ausgeschaltet
+  4. Nach Ablauf der Ausführungsdauer (--exec-time, ab Start des Lifts)
+     endet das Programm
+  5. Bei Programmende werden die Treiber und das Relais ausgeschaltet
 
 Jede Gruppe hat ihren eigenen DIR-Pin, alle Treiber teilen denselben EN-Pin.
 Der Lift läuft endlos in einem eigenen Thread, die Bälle im Hauptthread.
 Abbruch mit Ctrl+C.
 
 Aufruf:
-    python3 rollercoaster.py          Programm starten
-    python3 rollercoaster.py --help   diese Beschreibung anzeigen
+    python3 rollercoaster.py                  Programm starten (180 Sekunden)
+    python3 rollercoaster.py --exec-time 60   nach 60 Sekunden beenden
+    python3 rollercoaster.py --help           diese Beschreibung anzeigen
 """
 import argparse
 import signal
 import sys
-from threading import Event, Thread
+from threading import Event, Thread, Timer
 from time import sleep
 
 EN_PIN = 22                                # alle Treiber, aktiv-low
@@ -36,6 +39,8 @@ BALL_STEP_PINS = [17, 23, 5, 12, 19, 16, 21]
 BALL_DIR_PIN = 27
 BALL_SPEED = 200
 BALL_WAIT_BETWEEN = 0.85   # Pause zwischen den Ball Motoren, s
+
+DEFAULT_EXEC_TIME = 180                    # Ausführungsdauer, s
 
 
 def run_lift(group, stop):
@@ -57,13 +62,32 @@ def run_balls(group, stop):
                 break
 
 
+def exec_time_arg(text):
+    """Ausführungsdauer in Sekunden: muss grösser als 0 sein."""
+    value = float(text)
+    if value <= 0:
+        raise argparse.ArgumentTypeError("muss grösser als 0 sein")
+    return value
+
+
+def exec_time_elapsed(stop):
+    """Wird vom Timer aufgerufen: stoppt Lift und Bälle."""
+    print("Execution time elapsed")
+    stop.set()
+
+
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument(
+        "--exec-time", type=exec_time_arg, default=DEFAULT_EXEC_TIME,
+        metavar="N",
+        help="Ausführungsdauer in Sekunden ab Start des Lifts "
+             "(Standard: %(default)s)")
     return parser.parse_args()
 
 
 if __name__ == "__main__":
-    parse_args()                           # --help: Beschreibung ausgeben
+    args = parse_args()                    # --help: Beschreibung ausgeben
 
     # erst nach den Argumenten laden: --help funktioniert so auch ohne gpiozero
     from gpiozero import DigitalOutputDevice
@@ -90,15 +114,20 @@ if __name__ == "__main__":
         ball_group = MotorGroup(BALL_STEP_PINS, BALL_DIR_PIN)
         stop = Event()
         lift_thread = Thread(target=run_lift, args=(lift_group, stop))
+        # setzt `stop`, sobald die Ausführungsdauer abgelaufen ist
+        exec_timer = Timer(args.exec_time, exec_time_elapsed, args=(stop,))
+        exec_timer.daemon = True
 
         try:
             enable.on()
             sleep(0.001)
             lift_thread.start()
+            exec_timer.start()             # Ausführungsdauer läuft ab hier
             run_balls(ball_group, stop)
         except KeyboardInterrupt:
             print("Aborted")
         finally:
+            exec_timer.cancel()
             stop.set()
             if lift_thread.is_alive():
                 lift_thread.join()         # Lift beendet seine Umdrehung
