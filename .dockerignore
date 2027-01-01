@@ -1,0 +1,5 @@
+# Nur python-code/requirements.txt und python-code/main/ gehören ins Image
+*
+!python-code/requirements.txt
+!python-code/main/
+**/__pycache__

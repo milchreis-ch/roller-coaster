@@ -1,0 +1,16 @@
+services:
+  rollercoaster:
+    build: .
+    image: rollercoaster:latest
+    container_name: rollercoaster
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Zurich
+    devices:
+      - /dev/gpiochip0:/dev/gpiochip0   # GPIO über lgpio, kein --privileged nötig
+    volumes:
+      - ./schedule.toml:/config/schedule.toml:ro   # die Konfiguration
+    stop_grace_period: 20s              # Zeit für sauberes Abschalten der Motoren
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "3" }

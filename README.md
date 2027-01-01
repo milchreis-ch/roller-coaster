@@ -23,3 +23,8 @@ Python Projekt zur Steuerung der Roller-Coaster Vertiefungsarbeit von Gian Vonto
 
 
 
+
+## Zeitsteuerung
+
+Der Roller-Coaster läuft auf dem Raspberry Pi zeitgesteuert in einem Docker-Container.
+Konfiguration in `schedule.toml`, Anleitung in [docs/zeitsteuerung.md](docs/zeitsteuerung.md).
