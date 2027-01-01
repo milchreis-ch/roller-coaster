@@ -6,19 +6,19 @@
 
 [[job]]
 name = "rollercoaster"
-schedule = "30 7 * * mon-fri"
+schedule = "30 6 * * mon-fri"
 # --exec-time: Laufzeit in Sekunden ab Start des Lifts
 command = ["python", "/app/rollercoaster.py", "--exec-time", "180"]
 timeout = 240          # Sicherheitsnetz in Sekunden, grösser als --exec-time
 holidays = "CH-TG"     # an Feiertagen im Thurgau überspringen (optional)
 
-[[job]]
-name = "rollercoaster-NERV"
-schedule = "*/5 * * * *"
+#[[job]]
+#name = "rollercoaster-NERV"
+#schedule = "*/5 * * * *"
 # --exec-time: Laufzeit in Sekunden ab Start des Lifts
-command = ["python", "/app/rollercoaster.py", "--exec-time", "30"]
-timeout = 240          # Sicherheitsnetz in Sekunden, grösser als --exec-time
-holidays = "CH-TG"     # an Feiertagen im Thurgau überspringen (optional)
+#command = ["python", "/app/rollercoaster.py", "--exec-time", "30"]
+#timeout = 240          # Sicherheitsnetz in Sekunden, grösser als --exec-time
+# holidays = "CH-TG"     # an Feiertagen Thurgau im überspringen (optional)
 
 
 # Weiterer Job, z. B. ein kurzer Lauf am Samstag:
